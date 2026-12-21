@@ -1,0 +1,299 @@
+{
+  "info": {
+    "name": "Музей - REST API",
+    "_postman_id": "museum-rest-api",
+    "description": "Коллекция с автотестами для REST API веб-приложения «Музей» (NestJS + TypeORM + MySQL). Запускать после старта сервера.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api" },
+    { "key": "token", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Регистрация",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Регистрация возвращает 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Ответ содержит accessToken и user', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('accessToken');",
+                  "    pm.expect(json.user).to.have.property('role');",
+                  "    pm.collectionVariables.set('token', json.accessToken);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"new_visitor@museum.ru\",\n  \"name\": \"Новый посетитель\",\n  \"password\": \"visitor123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Вход (хранитель)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Вход возвращает 200 и токен', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.accessToken).to.be.a('string');",
+                  "    pm.collectionVariables.set('token', json.accessToken);",
+                  "    pm.environment.set('keeperToken', json.accessToken);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"keeper@museum.ru\",\n  \"password\": \"keeper123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Вход (посетитель)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Вход посетителя возвращает 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"visitor@museum.ru\",\n  \"password\": \"visitor123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Каталог экспонатов",
+      "item": [
+        {
+          "name": "Список с поиском и фильтрами",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Каталог возвращает 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Структура каталога корректна', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('items').that.is.an('array');",
+                  "    pm.expect(json).to.have.property('total');",
+                  "    pm.expect(json).to.have.property('page');",
+                  "    pm.expect(json).to.have.property('totalPages');",
+                  "    if (json.items.length) {",
+                  "        pm.expect(json.items[0]).to.have.property('title');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/exhibits?page=1&limit=10&search=&collectionId=&hallId=&yearFrom=&yearTo=&sortBy=id&sortOrder=ASC",
+              "host": ["{{baseUrl}}"],
+              "path": [":baseUrl", "exhibits"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "search", "value": "" },
+                { "key": "collectionId", "value": "" },
+                { "key": "hallId", "value": "" },
+                { "key": "yearFrom", "value": "" },
+                { "key": "yearTo", "value": "" },
+                { "key": "sortBy", "value": "id" },
+                { "key": "sortOrder", "value": "ASC" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Экспонат по id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/exhibits/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Коллекции и залы",
+      "item": [
+        {
+          "name": "Список коллекций",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/collections" }
+        },
+        {
+          "name": "Список залов",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/halls" }
+        }
+      ]
+    },
+    {
+      "name": "Защищённые запросы (хранитель)",
+      "item": [
+        {
+          "name": "Создать экспонат (требует роль keeper)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Создание экспоната хранителем - 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('id');",
+                  "    pm.expect(json).to.have.property('title');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Тестовый экспонат Postman\",\n  \"description\": \"Создан через коллекцию\",\n  \"inventory_number\": \"ИНВ-PM-1\",\n  \"author\": \"Тест\",\n  \"creation_year\": 2026,\n  \"material\": \"Холст, масло\",\n  \"status\": \"available\",\n  \"collection_id\": 1,\n  \"category_id\": 1,\n  \"hall_id\": 1,\n  \"exhibitIds\": []\n}"
+            },
+            "url": "{{baseUrl}}/exhibits"
+          }
+        },
+        {
+          "name": "Доступ посетителя запрещён (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Проверка прав на сервере: без роли keeper - 403', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Попытка неавторизованного доступа\"\n}"
+            },
+            "url": "{{baseUrl}}/exhibits"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Выставки",
+      "item": [
+        {
+          "name": "Список выставок",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/exhibitions" }
+        },
+        {
+          "name": "Выставка с экспонатами",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/exhibitions/1" }
+        }
+      ]
+    },
+    {
+      "name": "Категории",
+      "item": [
+        {
+          "name": "Список категорий",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Категории возвращают 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/categories" }
+        }
+      ]
+    },
+    {
+      "name": "Избранное",
+      "item": [
+        {
+          "name": "Мои избранные экспонаты",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Избранное возвращает 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/favorites" }
+        }
+      ]
+    }
+  ]
+}

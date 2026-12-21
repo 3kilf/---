@@ -1,0 +1,648 @@
+\documentclass[a4paper,14pt]{extarticle}
+\usepackage{cmap}
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,russian]{babel}
+\usepackage[left=25mm,right=10mm,top=15mm,bottom=20mm]{geometry}
+\usepackage{graphicx}
+\usepackage[labelsep=period,figurewithin=none,tablewithin=none]{caption}
+\usepackage{listings}
+\usepackage{lstlist}
+\usepackage{indentfirst}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage{fancyhdr}
+\usepackage{tocloft}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+%====================================================================
+%Настройки макета
+%----------------
+%Содержимое этого блока не должно подвергаться изменению
+%====================================================================
+\selectlanguage{russian}
+\setlength{\parindent}{1.25cm}
+\tolerance=500
+
+\DeclareCaptionFormat{mplain}{#1#2\par \centering #3\par}
+\captionsetup[table]{format=mplain,
+justification=raggedleft,%
+labelsep=none,%
+singlelinecheck=false,%
+skip=3pt}
+
+\captionsetup{figurename=Рисунок}
+
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\rfoot{\small \thepage}
+\pagestyle{fancy}
+
+\renewcommand{\cfttoctitlefont}{\hfill\normalfont\large\bfseries}
+\renewcommand{\cftaftertoctitle}{\hfill\thispagestyle{empty}}
+
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}%
+	{\parindent}{-3.5ex plus -1ex minus -.2ex}%
+	{2.3ex plus.2ex}{\normalfont\large\bfseries}}
+
+\renewcommand{\subsection}{\@startsection{subsection}{2}%
+	{\parindent}{3.5ex}
+	{1.5ex}{\normalfont\large\bfseries}}
+
+\renewcommand{\subsubsection}{\@startsection{subsubsection}{3}%
+	{\parindent}{-1.5ex plus -1ex minus -.2ex}%
+	{0.5ex plus.2ex}{\normalfont\bfseries}}
+\makeatother
+
+\newcommand{\mysection}[1]{
+	\newpage
+	\refstepcounter{section}
+	{
+		\section*{\thesection. #1 \raggedright }
+	}
+	\addcontentsline{toc}{section}{\thesection. #1}
+}
+
+\newcommand{\mysubsection}[1]{
+ \refstepcounter{subsection}
+ \subsection*{\thesubsection. #1 \raggedright}
+ \addcontentsline{toc}{subsection}{\thesubsection. #1}
+}
+
+\newcommand{\mysubsubsection}[1]{
+\refstepcounter{subsubsection}
+\subsubsection*{#1 \raggedright}
+}
+
+\newcounter{appendix}
+\newcommand{\addappendix}{
+  \newpage
+  \refstepcounter{appendix}
+  \section*{ПРИЛОЖЕНИЕ \theappendix. \raggedright}
+  \addcontentsline{toc}{section}{ПРИЛОЖЕНИЕ \theappendix.}
+}
+
+\newcommand{\mynonumbersection}[1]{
+	\newpage
+	{
+		\centering\section*{#1}
+	}
+	\addcontentsline{toc}{section}{#1}
+}
+
+\setlist{itemsep=0pt,topsep=0pt}
+\setlist[enumerate]{labelwidth=1cm,labelsep=0.25cm,parsep=1.25pt}
+\setlist[itemize]{labelwidth=1cm,labelsep=0.25cm,parsep=1.25pt}
+
+\makeatletter
+\renewcommand{\@biblabel}[1]{#1.\hfill}
+\makeatother
+\bibliographystyle{ugost2008s}
+%====================================================================
+%=============================
+%Персональная настройка макета
+%=============================
+%=============================
+%Конец Персональная настройка макета
+%=============================
+\begin{document}
+
+\input{title_page.tex}
+
+\newpage
+
+\renewcommand{\baselinestretch}{1.5}
+\normalsize
+
+\renewcommand{\contentsname}{СОДЕРЖАНИЕ}
+\noindent\tableofcontents
+
+\mynonumbersection{ВВЕДЕНИЕ}
+
+В процессе изучения учебного курса были освоены технологии и принципы создания клиент--серверных приложений. Такой подход предполагает разделение системы на две взаимодействующие части: серверную, которая обрабатывает данные и предоставляет программный интерфейс, и клиентскую, которая отвечает за формирование пользовательского интерфейса, работающего в браузере. Именно эта схема легла в основу настоящей курсовой работы.
+
+Данная работа посвящена результатам проектирования и разработки веб-приложения «Музей». Назначение системы — предоставить посетителям доступ к виртуальному каталогу экспонатов, познакомить их со сведениями о коллекциях, категориях, залах и выставках музея, а также дать возможность авторизованным пользователям формировать список избранных экспонатов. Кроме того, в составе приложения выделен административный контур, предназначенный для управления справочной информацией и основными сущностями предметной области, которым пользуется хранитель музея.
+
+\textbf{Целью} работы является проектирование и реализация веб-приложения, обеспечивающего доступ к виртуальному каталогу экспонатов музея с возможностью поиска, фильтрации и постраничного просмотра, сопровождения справочных данных (коллекции, залы, выставки, изображения) и разграничения прав доступа пользователей.
+
+Для достижения поставленной цели необходимо решить следующие \textbf{задачи}:
+\renewcommand{\labelenumii}{\alph{enumii})}
+\begin{enumerate}[label={\arabic*)}]
+	\item проанализировать предметную область, определить роли пользователей и сформулировать требования к функциональности будущей системы;
+	\item спроектировать структуру базы данных и описать связи между сущностями предметной области;
+	\item разработать серверную часть в виде REST API, включающую аутентификацию, валидацию входных данных, загрузку файлов и документацию интерфейса;
+	\item разработать клиентскую часть в виде одностраничного приложения с маршрутизацией, хранением состояния авторизации и взаимодействием с серверным API;
+	\item проверить работоспособность ключевых сценариев системы (каталог, фильтрация, авторизация, административные операции) и оформить результаты в виде интерфейсов приложения.
+\end{enumerate}
+
+\mysection{Предметная область и технологии разработки}
+
+\mysubsection{Анализ предметной области}
+
+Рассматриваемая предметная область связана с организацией доступа к музейным коллекциям в цифровом виде. В музейной практике экспонаты объединяются в коллекции, распределяются по категориям, размещаются в залах, а для их представления периодически формируются тематические выставки. Посетители знакомятся с виртуальным каталогом, изучают карточки экспонатов — авторе, материале, годе создания, принадлежности к коллекции, категории и залу, — могут добавить заинтересовавшие экспонаты в избранное, а также узнают о действующих выставках. Для музея актуальны такие задачи, как поддержание актуальности каталога, управление коллекциями, категориями и залами, формирование выставок и учёт изображений экспонатов.
+
+В системе предусмотрены две роли пользователей. Роль \textbf{посетителя} доступна любому пользователю: он может просматривать каталог с поиском и фильтрами, открывать карточки экспонатов, знакомиться со списком и составом выставок, а также регистрироваться и входить в систему. После авторизации посетитель получает возможность добавлять экспонаты в избранное. Роль \textbf{хранителя} (keeper) наделяет пользователя расширенными правами на управление справочниками и сущностями: категориями, коллекциями, залами, экспонатами, загрузкой изображений, а также на создание, редактирование и наполнение выставок.
+
+В качестве аналогов, задающих ориентиры по оформлению и функциональности цифровых музейных коллекций, можно рассмотреть Государственный Эрмитаж с его электронной коллекцией~\cite{hermitage}, виртуальные выставки Русского музея~\cite{russmus} и музейные собрания портала Культура.РФ~\cite{kultura}. Преимущества подобных решений — значительный объём оцифрованных материалов, развитые средства поиска и фильтрации, качественные изображения и сопроводительная информация. В то же время они имеют существенные недостатки применительно к учебному проекту: высокая сложность платформ, опора на большие объёмы данных и отсутствие возможности свободно менять внутреннюю логику под учебные требования. Поэтому в рамках курсовой работы рационально создать упрощённый, но полный виртуальный каталог с собственной серверной частью и базой данных.
+
+\mysubsection{Технологии разработки веб-приложения}
+
+Разработанное приложение построено по клиент--серверной архитектуре: серверная часть предоставляет REST API и работает с реляционной базой данных, а клиентская часть представляет собой одностраничное приложение (SPA), которое выполняется в браузере и обменивается с сервером данными в формате JSON по протоколу HTTP.
+
+Для серверной части выбраны Node.js и TypeScript как среда выполнения и типизированный язык разработки~\cite{nodejs,typescript}. В качестве основного фреймворка применён NestJS, который обеспечивает модульную организацию, разделение на контроллеры, сервисы и провайдеры, встроенный конвейер валидации и удобную интеграцию с генерацией документации API~\cite{nestjs}. Для доступа к данным используется ORM TypeORM~\cite{typeorm}: сущности и их связи описываются декораторами в TypeScript, что согласует программный код с реляционной схемой и упрощает построение запросов, включая поиск, фильтрацию и пагинацию. Хранение данных организовано в СУБД MySQL~\cite{mysql}, которая предоставляет надёжную реляционную модель, поддержку внешних ключей и удобную развёртываемость. Аутентификация построена на механизме JSON Web Token~\cite{jwt}, а пароли защищаются хешированием библиотекой bcryptjs~\cite{bcryptjs}. Проверка входных данных выполняется средствами валидации DTO, загрузка файлов организована на базе Multer, а интерактивная документация API формируется с помощью OpenAPI (Swagger)~\cite{swagger}.
+
+Для клиентской части выбран фреймворк Vue.js~3 с TypeScript~\cite{vuejs}. Такой выбор обусловлен рядом факторов: однофайловые компоненты упрощают сопровождение представлений каталога, карточек экспонатов, списков выставок и административных экранов; встроенная реактивность удобна для синхронизации состояния фильтров и данных, получаемых с API; экосистема Vue Router и Pinia обеспечивает маршрутизацию и централизованное хранение состояния авторизации без избыточной сложности. Маршрутизация реализована библиотекой Vue Router~\cite{vuerouter}, управление состоянием — хранилищем Pinia~\cite{pinia}. Для HTTP-запросов используется axios~\cite{axios}, а сборка и режим разработки обеспечиваются Vite~\cite{vite}. Клиентская часть организована по слоям: модули API-клиентов, типизированные интерфейсы данных и представления (views) для каталога, страницы экспоната, списка выставок, страниц входа и регистрации, а также панели хранителя.
+
+Применение TypeORM обусловлено декораторным подходом в TypeScript-коде NestJS и необходимостью выразить связи между сущностями (экспонаты, коллекции, категории, залы, выставки, избранное, изображения) в едином стиле с остальным серверным кодом~\cite{typeorm}. MySQL выбрана как целевая СУБД благодаря строгой реляционной модели, поддержке внешних ключей, ограничениям целостности и простоте развёртывания~\cite{mysql}. Серверный стек Node.js, TypeScript и NestJS позволяет единообразно типизировать код, разделять ответственность между модулями и контроллерами и подключать проверку данных и документацию API в рамках единой платформы~\cite{nestjs,nodejs,typescript}.
+
+Применяемые технологии серверной и клиентской частей сведены в таблицу~\ref{tab:tech}.
+
+\begin{longtable}{|>{\raggedright}p{0.2\textwidth}|>{\raggedright}p{0.3\textwidth}|>{\raggedright\arraybackslash}p{0.42\textwidth}|}
+	\caption{Технологии разработки веб-приложения}\label{tab:tech}\\
+	\hline
+	\textbf{Часть} & \textbf{Технология} & \textbf{Назначение} \\ \hline
+	\endfirsthead
+	\caption*{Продолжение таблицы~\ref{tab:tech}}\\
+	\hline
+	\textbf{Часть} & \textbf{Технология} & \textbf{Назначение} \\ \hline
+	\endhead
+	Серверная & Node.js, TypeScript~\cite{nodejs,typescript} & среда выполнения и типизированный язык разработки \\ \hline
+	 & NestJS~\cite{nestjs} & фреймворк серверной части: модули, контроллеры, сервисы, конвейер валидации \\ \hline
+	 & TypeORM~\cite{typeorm} & ORM: описание сущностей и связей, выполнение запросов к СУБД \\ \hline
+	 & MySQL~\cite{mysql} & реляционная СУБД для хранения данных приложения \\ \hline
+	 & JWT, bcryptjs, Multer, Swagger~\cite{jwt,bcryptjs,swagger} & аутентификация, хеширование паролей, загрузка файлов, документация API \\ \hline
+	Клиентская & Vue.js~3~\cite{vuejs} & фреймворк построения пользовательского интерфейса \\ \hline
+	 & Vue Router, Pinia~\cite{vuerouter,pinia} & маршрутизация страниц и централизованное хранилище состояния (авторизация) \\ \hline
+	 & axios, Vite~\cite{axios,vite} & HTTP-клиент для обращения к API, сборка и режим разработки \\ \hline
+\end{longtable}
+
+\mysection{Проектирование и разработка веб-приложения}
+
+\mysubsection{Требования к проекту}
+
+Для корректного функционирования системы сформулированы следующие требования к её поведению.
+
+\begin{enumerate}
+	\item Просмотр виртуального каталога экспонатов с поиском по названию, автору, материалу и инвентарному номеру, фильтрацией по коллекции, категории, залу, статусу и диапазону года создания, а также сортировкой и постраничным выводом; переход к странице экспоната.
+	\item Просмотр карточки экспоната, содержащей сведения об авторе, материале, годе создания, инвентарном номере, коллекции, категории, зале и статусе.
+	\item Отображение списка выставок и состава конкретной выставки (набора входящих в неё экспонатов).
+	\item Регистрация и вход в систему; хранение токена доступа на клиентской стороне и его использование при обращениях к защищённым маршрутам API. Доступ к работе с избранным и административным операциям требует авторизации.
+	\item Возможность авторизованного посетителя добавлять экспонаты в избранное и просматривать список своих избранных экспонатов.
+	\item Разграничение прав: каталог, карточки и выставки доступны всем; изменение справочников и административные операции выполняет пользователь с ролью хранителя.
+	\item Административная панель (право доступа — хранитель): управление коллекциями, залами, экспонатами, загрузка изображений, создание и редактирование выставок, а также привязка к ним экспонатов.
+\end{enumerate}
+
+Права ролей отражены в таблице~\ref{tab:roles}.
+
+\begin{longtable}{|>{\raggedright}p{0.25\textwidth}|>{\raggedright\arraybackslash}p{0.69\textwidth}|}
+	\caption{Роли пользователей}\label{tab:roles}\\
+	\hline
+	\textbf{Роль} & \textbf{Возможности} \\ \hline
+	\endfirsthead
+	\caption*{Продолжение таблицы~\ref{tab:roles}}\\
+	\hline
+	\textbf{Роль} & \textbf{Возможности} \\ \hline
+	\endhead
+	Посетитель (без входа) & просмотр каталога экспонатов с поиском и фильтрами, карточек экспонатов, выставок, регистрация и вход в систему \\ \hline
+	Посетитель (после входа) & все возможности гостя, а также добавление экспонатов в избранное и просмотр списка избранного \\ \hline
+	Хранитель (keeper) & все возможности посетителя, а также управление коллекциями, залами, экспонатами, загрузка изображений, создание и наполнение выставок \\ \hline
+\end{longtable}
+
+\mysubsection{Схема базы данных}
+
+Структура базы данных повторяет логику предметной области музея: в ней хранятся справочники коллекций, категорий, залов и выставок, а также сведения об экспонатах, изображениях, избранном и пользователях. Связи между данными построены на внешних ключах: экспонат привязан к коллекции, категории и залу, связи экспонатов и выставок передаются через промежуточную таблицу, изображения и записи избранного относятся к экспонату, а каждая запись избранного связана ещё и с пользователем. На уровне ORM все связи описываются соответствующими декораторами, что обеспечивает согласованность сущностей и схемы базы.
+
+Схема базы данных приложения приведена на рисунке~\ref{db}.
+\begin{figure}[h!]
+		\centering
+		%Рамка только для изображений с белым фоном
+		\fbox{\includegraphics[width=0.95\textwidth,height=0.88\textheight,keepaspectratio]{img/db.jpg}}
+		\caption{Схема базы данных}
+		\label{db}
+	\end{figure}
+
+База данных содержит девять связанных таблиц: \texttt{users}, \texttt{collections}, \texttt{categories}, \texttt{halls}, \texttt{exhibits}, \texttt{exhibitions}, \texttt{exhibition\_exhibits}, \texttt{exhibit\_images}, \texttt{favorites}. Состав сущностей и связи между ними соответствуют приведённой схеме.
+
+Модель экспоната, реализованная на сервере средствами TypeORM, приводится в прил.~\ref{app:model}.
+
+\mysubsection{Разработка серверной части}
+
+Серверная часть построена на фреймворке NestJS и разбита на функциональные модули. В приложении выделены модуль аутентификации и авторизации (регистрация, вход, профиль, проверка ролей), модули работы с коллекциями, категориями, залами, экспонатами, выставками и избранным, а также вспомогательные модули загрузки файлов (изображений экспонатов) и наполнения базы тестовыми данными. Доступ к отдельным операциям ограничивается guard-ами аутентификации и проверки ролей.
+
+Основные маршруты REST API перечислены в таблице~\ref{tab:api} (указаны типичные группы эндпоинтов; полный перечень приведён в документации Swagger).
+
+\begin{longtable}{|>{\raggedright}p{0.12\textwidth}|>{\raggedright}p{0.30\textwidth}|>{\raggedright}p{0.28\textwidth}|>{\raggedright\arraybackslash}p{0.20\textwidth}|}
+	\caption{Маршруты REST API (основные группы)}\label{tab:api}\\
+	\hline
+	\textbf{Метод} & \textbf{Маршрут} & \textbf{Описание} & \textbf{Доступ} \\ \hline
+	\endfirsthead
+	\caption*{Продолжение таблицы~\ref{tab:api}}\\
+	\hline
+	\textbf{Метод} & \textbf{Маршрут} & \textbf{Описание} & \textbf{Доступ} \\ \hline
+	\endhead
+	POST & \texttt{/api/auth/register} & регистрация пользователя & все \\ \hline
+	POST & \texttt{/api/auth/login} & вход, получение токена & все \\ \hline
+	GET & \texttt{/api/auth/profile} & профиль текущего пользователя & авторизованные \\ \hline
+	GET & \texttt{/api/exhibits} & каталог экспонатов: поиск, фильтры, пагинация & все \\ \hline
+	GET & \texttt{/api/exhibits/:id} & карточка экспоната с изображениями и справочными данными & все \\ \hline
+	POST & \texttt{/api/exhibits} & добавление экспоната & хранитель \\ \hline
+	PATCH & \texttt{/api/exhibits/:id} & изменение экспоната & хранитель \\ \hline
+	DELETE & \texttt{/api/exhibits/:id} & удаление экспоната & хранитель \\ \hline
+	GET & \texttt{/api/collections}, \texttt{/api/halls} & список коллекций и залов & все \\ \hline
+	POST, PATCH, DELETE & \texttt{/api/collections}, \texttt{/api/halls} & управление справочниками & хранитель \\ \hline
+	GET & \texttt{/api/exhibitions} & список выставок & все \\ \hline
+	POST, PATCH, DELETE & \texttt{/api/exhibitions} & управление выставками & хранитель \\ \hline
+	POST, DELETE & \texttt{/api/exhibitions/:id/exhibits} & привязка экспонатов к выставке & хранитель \\ \hline
+	GET & \texttt{/api/categories} & список категорий экспонатов & все \\ \hline
+	POST, PATCH, DELETE & \texttt{/api/categories} & управление категориями & хранитель \\ \hline
+	GET & \texttt{/api/favorites} & избранные экспонаты текущего пользователя & авторизованные \\ \hline
+	POST, DELETE & \texttt{/api/favorites/:exhibitId} & добавление и удаление экспоната в избранное & авторизованные \\ \hline
+	POST & \texttt{/api/files/exhibits/:id/images} & загрузка изображения экспоната & хранитель \\ \hline
+\end{longtable}
+
+Фрагмент контроллера аутентификации (регистрация и вход) представлен в прил.~\ref{app:controller-auth}. Защищённые маршруты проверяются на валидность токена в guard-е, а административные операции дополнительно контролируются по роли.
+
+В сервисе аутентификации регистрация выполняется в несколько этапов: проверяется уникальность электронной почты, пароль хешируется, создаётся пользователь с ролью по умолчанию и выдаётся JWT-токен (листинг~\ref{listing:service-auth}). Во время входа система ищет пользователя по почте, сравнивает введённый пароль с сохранённым хешем и формирует токен, в полезную нагрузку которого входят идентификатор, электронная почта и роль.
+
+\begin{lstlisting}[caption={Фрагмент сервиса аутентификации (регистрация)}, label=listing:service-auth]
+async register(dto: RegisterDto) {
+  const email = dto.email.toLowerCase();
+  const existing = await this.usersRepo.findOne({ where: { email } });
+  if (existing) {
+    throw new ConflictException('Пользователь с таким email уже существует');
+  }
+  const password_hash = await bcrypt.hash(dto.password, 10);
+  const user = this.usersRepo.create({
+    email,
+    name: dto.name,
+    password_hash,
+    role: Role.VISITOR,
+  });
+  const saved = await this.usersRepo.save(user);
+  return this.buildAuthResponse(saved);
+}
+\end{lstlisting}
+
+Валидация входных данных выполняется с помощью DTO и декораторов class-validator; пример DTO входа приведён в листинге~\ref{listing:dto-auth}.
+
+\begin{lstlisting}[caption={DTO входа в систему}, label=listing:dto-auth]
+export class LoginDto {
+  @ApiProperty({ example: 'user@example.com' })
+  @IsEmail({}, { message: 'Некорректный email' })
+  email: string;
+
+  @ApiProperty({ example: 'password123' })
+  @IsString()
+  @IsNotEmpty({ message: 'Пароль не может быть пустым' })
+  password: string;
+}
+\end{lstlisting}
+
+Контроль доступа на сервере реализован парой guard-ов: \texttt{JwtAuthGuard} проверяет токен и помещает данные пользователя в \texttt{request.user}, а \texttt{RolesGuard} совместно с декоратором \texttt{@Roles('keeper')} ограничивает административные маршруты. Даже если клиент скрывает соответствующие элементы интерфейса, запрос без нужной роли отклоняется сервером с кодом \texttt{403 Forbidden}; это подтверждается тестами коллекции Postman.
+
+Формирование списка экспонатов с учётом поискового запроса, фильтров по коллекции, категории, залу, статусу и диапазона годов и пагинации выполняется в сервисе экспонатов. Условия добавляются динамически через TypeORM QueryBuilder, регистронезависимый поиск обеспечивается выражением \texttt{LOWER(...) LIKE}, а ответ содержит элементы страницы и метаданные пагинации. Соответствующий фрагмент приведён в прил.~\ref{app:service-exhibits}.
+
+Загрузка изображений организована на базе Multer: в контроллере проверяется MIME-тип (допускаются только \texttt{image/jpeg}, \texttt{image/png}, \texttt{image/webp}) и размер файла (до 5~МБ). Имя файла генерируется заново через \texttt{crypto.randomUUID()}, метаданные сохраняются в таблицу \texttt{exhibit\_images}, а статические файлы раздаются через \texttt{ServeStaticModule}.
+
+Документация API формируется средствами Swagger и при локальном запуске доступна по адресу \url{http://localhost:3000/api/docs}. Её внешний вид показан на рисунке~\ref{swagger}.
+\begin{figure}[h!]
+		\centering
+		%Рамка только для изображений с белым фоном
+		\fbox{\includegraphics[width=0.95\textwidth]{img/swagger.jpg}}
+		\caption{Документация API в Swagger}
+		\label{swagger}
+	\end{figure}
+
+Обработка ошибок выполнена централизованным exception filter: он перехватывает исключения и приводит их к единому JSON-формату \texttt{\{statusCode, message, error\}}. Доменные ошибки выбрасываются штатными исключениями NestJS (NotFound, BadRequest, Conflict) с понятными русскими сообщениями.
+
+\mysubsection{Разработка клиентской части}
+
+Клиентская часть реализована как одностраничное приложение на Vue.js~3. В нём настроены маршрутизация, хранилище состояния авторизации (Pinia), единый HTTP-клиент (axios) с автоматической подстановкой токена и обработкой ошибок API. Навигация включает каталог экспонатов, страницу экспоната, список выставок и страницу выставки, страницы входа и регистрации, а также панель хранителя (доступна только роли keeper).
+
+Ключевые представления (views): каталог с поиском и фильтрами, страница экспоната, список выставок и отдельная страница выставки, страницы входа и регистрации, а также страницы административной панели (экспонаты, категории, коллекции, залы, выставки).
+
+В прил.~\ref{app:component-exhibitcard} приведён компонент карточки экспоната каталога: он принимает объект экспоната через входные свойства и отображает изображение (либо заглушку), название, автора, категорию, зал, год и статус, используя маршрутизацию Vue Router.
+
+На странице каталога реализована загрузка списка экспонатов, коллекций и залов, при этом состояние фильтров и пагинации синхронизируется с параметрами адресной строки. Поисковый запрос применяется с задержкой ввода (дебаунс около 350~мс), что позволяет сократить число обращений к API. Фрагмент логики загрузки данных представлен в прил.~\ref{app:catalog-load}.
+
+Аутентификация на клиенте обеспечивается двумя механизмами: axios-интерцептор добавляет к запросам заголовок \texttt{Authorization: Bearer <token>} и обрабатывает ответ \texttt{401} (выход и переход на страницу входа), а навигационные guard-ы Vue Router проверяют наличие токена и роль, ограничивая доступ к панели хранителя.
+
+Хранилище авторизации (Pinia) инкапсулирует вход, регистрацию, выход и восстановление профиля по сохранённому токену, а также вычисляемые свойства состояния аутентификации и роли хранителя; соответствующий фрагмент кода приведён в прил.~\ref{app:pinia-auth}.
+
+\mysubsection{Реализованная функциональность}
+
+Реализованные возможности приложения проиллюстрированы интерфейсами основных страниц.
+
+Каталог экспонатов с панелью фильтров (поиск, коллекция, зал, диапазон годов, сортировка) и сеткой карточек представлен на рисунке~\ref{fig:catalog}.
+\begin{figure}[h!]
+		\centering
+		%Рамка только для изображений с белым фоном
+		\fbox{\includegraphics[width=0.95\textwidth]{img/catalog.jpg}}
+		\caption{Каталог экспонатов с поиском и фильтрами}
+		\label{fig:catalog}
+	\end{figure}
+
+Карточка экспоната с подробной информацией о коллекции, категории, авторе и статусе показана на рисунке~\ref{fig:exhibit}.
+\begin{figure}[h!]
+		\centering
+		%Рамка только для изображений с белым фоном
+		\fbox{\includegraphics[width=0.60\textwidth]{img/exhibit.jpg}}
+		\caption{Карточка экспоната}
+		\label{fig:exhibit}
+	\end{figure}
+
+Список выставок музея приведён на рисунке~\ref{fig:exhibitions}.
+\begin{figure}[h!]
+		\centering
+		%Рамка только для изображений с белым фоном
+		\fbox{\includegraphics[width=0.95\textwidth]{img/exhibitions.jpg}}
+		\caption{Список выставок музея}
+		\label{fig:exhibitions}
+	\end{figure}
+
+Страница авторизации показана на рисунке~\ref{fig:login}.
+\begin{figure}[h!]
+		\centering
+		%Рамка только для изображений с белым фоном
+		\fbox{\includegraphics[width=0.60\textwidth]{img/login.jpg}}
+		\caption{Страница входа в систему}
+		\label{fig:login}
+	\end{figure}
+
+Интерфейс административной панели хранителя (раздел управления экспонатами) представлен на рисунке~\ref{fig:admin}.
+\begin{figure}[h!]
+		\centering
+		%Рамка только для изображений с белым фоном
+		\fbox{\includegraphics[width=0.95\textwidth]{img/admin.jpg}}
+		\caption{Панель хранителя (управление экспонатами)}
+		\label{fig:admin}
+	\end{figure}
+
+\mysubsection{Тестирование}
+
+Проверка работоспособности приложения выполнялась коллекцией запросов Postman~\cite{postman} с автотестами, а также вручную через клиентскую часть. Коллекция объединяет запросы по модулям серверного API: аутентификация, каталог экспонатов, справочники категорий, коллекций и залов, выставки, избранное. Скрипты на вкладке Tests проверяют статус-коды ответов, наличие токена в ответе на вход и корректность структуры полезной нагрузки каталога.
+
+Сценарии коллекции охватывают успешные запросы (чтение каталога и справочников, регистрация и вход, получение JWT, чтение карточек экспонатов), ошибки валидации (статус 400 при некорректных данных), запросы без токена (статус 401) и запросы без нужной роли (статус 403 при административных операциях от имени посетителя), а также обращения к несуществующим сущностям (404). Ожидаемые ошибки оформлены как негативные тесты и считаются пройденными.
+
+Ручная проверка клиентской части выполнялась в браузере: просмотр каталога и карточки экспоната без авторизации, регистрация и вход, применение поиска и фильтров с синхронизацией адресной строки, добавление экспонатов в избранное, просмотр списка выставок, а также операции в панели хранителя (создание и редактирование экспонатов, управление категориями, коллекциями, залами и выставками). Сопоставление отображаемых данных с ответами API и проверка сообщений об ошибках валидации и ограниченном доступе подтвердили корректность взаимодействия клиента и сервера.
+
+\mynonumbersection{ЗАКЛЮЧЕНИЕ}
+
+В рамках курсовой работы разработано веб-приложение музея, включающее серверную часть с REST API и клиентскую одностраничную часть, обеспечивающую работу пользователей с виртуальным каталогом экспонатов, выставками, избранным и административным управлением данными.
+
+При выполнении работы были решены следующие задачи:
+\renewcommand{\labelenumii}{\alph{enumii})}
+\begin{enumerate}[label={\arabic*)}]
+	\item проанализирована предметная область, определены роли пользователей и сформулированы требования к функциональности системы;
+	\item спроектирована структура базы данных (девять связанных таблиц) и описаны связи между сущностями на уровне моделей серверного приложения;
+	\item реализована серверная часть на Node.js, TypeScript и NestJS с использованием ORM TypeORM и СУБД MySQL, аутентификации на основе JWT, валидации входных данных, загрузки файлов и формирования документации API;
+	\item реализована клиентская часть на Vue.js~3 с маршрутизацией, хранилищем состояния авторизации, взаимодействием с API и интерфейсами каталога, карточек экспонатов и административного управления;
+	\item проведена проверка ключевых пользовательских сценариев и административных операций, подготовлены материалы для демонстрации работы приложения.
+\end{enumerate}
+
+Выполнение перечисленных задач позволило достичь поставленной цели — создать веб-приложение для просмотра виртуального каталога экспонатов музея с поиском, фильтрацией и постраничным выводом, поддержкой работы с избранным и административного управления данными с разграничением прав доступа.
+
+Исходный код проекта размещён в репозитории проекта (папка \texttt{museum}).
+
+\newpage
+\renewcommand{\refname}{СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ}
+\addcontentsline{toc}{section}{\refname}
+\bibliography{lit}
+
+\addappendix
+\label{app:model}
+
+\begin{lstlisting}[caption={Фрагмент сущности экспоната (TypeORM)}, label=listing:model]
+@Entity('exhibits')
+export class Exhibit {
+  @PrimaryGeneratedColumn()
+  id: number;
+
+  @Column({ name: 'collection_id' })
+  collection_id: number;
+
+  @Column({ name: 'category_id' })
+  category_id: number;
+
+  @Column({ name: 'hall_id' })
+  hall_id: number;
+
+  @Column({ length: 255 })
+  inventory_number: string;
+
+  @Column({ length: 255 })
+  title: string;
+
+  @Column({ type: 'text', nullable: true })
+  description: string | null;
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  author: string | null;
+
+  @Column({ type: 'int', nullable: true })
+  creation_year: number | null;
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  material: string | null;
+
+  @Column({ type: 'enum', enum: ExhibitStatus, default: ExhibitStatus.AVAILABLE })
+  status: ExhibitStatus;
+
+  @ManyToOne(() => Collection, (collection) => collection.exhibits, {
+    onDelete: 'CASCADE',
+  })
+  @JoinColumn({ name: 'collection_id' })
+  collection: Collection;
+
+  @ManyToOne(() => Category, (category) => category.exhibits, {
+    onDelete: 'CASCADE',
+  })
+  @JoinColumn({ name: 'category_id' })
+  category: Category;
+
+  @ManyToOne(() => Hall, (hall) => hall.exhibits, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'hall_id' })
+  hall: Hall;
+}
+\end{lstlisting}
+
+\addappendix
+\label{app:controller-auth}
+
+\begin{lstlisting}[caption={Фрагмент контроллера аутентификации}, label=listing:controller-auth]
+@ApiTags('auth')
+@Controller('auth')
+export class AuthController {
+  constructor(private readonly authService: AuthService) {}
+
+  @Post('register')
+  register(@Body() dto: RegisterDto) {
+    return this.authService.register(dto);
+  }
+
+  @Post('login')
+  @HttpCode(HttpStatus.OK)
+  login(@Body() dto: LoginDto) {
+    return this.authService.login(dto);
+  }
+
+  @Get('profile')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  profile(@CurrentUser() user: { id: number }) {
+    return this.authService.getProfile(user.id);
+  }
+}
+\end{lstlisting}
+
+\addappendix
+\label{app:service-exhibits}
+
+\begin{lstlisting}[caption={Фрагмент сервиса экспонатов (поиск, фильтры, пагинация)}, label=listing:service-exhibits]
+async findAll(query: QueryExhibitsDto): Promise<Paginated<Exhibit>> {
+  const page = query.page ?? 1;
+  const limit = query.limit ?? 12;
+  const qb = this.repo
+    .createQueryBuilder('item')
+    .leftJoinAndSelect('item.collection', 'collection')
+    .leftJoinAndSelect('item.category', 'category')
+    .leftJoinAndSelect('item.hall', 'hall')
+    .where('1 = 1');
+
+  if (query.search) {
+    const like = `%${query.search.toLowerCase()}%`;
+    qb.andWhere(
+      '(LOWER(item.title) LIKE :q OR LOWER(item.author) LIKE :q OR LOWER(item.material) LIKE :q OR LOWER(item.inventory_number) LIKE :q)',
+      { q: like },
+    );
+  }
+  if (query.collectionId) {
+    qb.andWhere('item.collection_id = :collectionId', {
+      collectionId: query.collectionId,
+    });
+  }
+  if (query.categoryId) {
+    qb.andWhere('item.category_id = :categoryId', { categoryId: query.categoryId });
+  }
+  if (query.hallId) {
+    qb.andWhere('item.hall_id = :hallId', { hallId: query.hallId });
+  }
+  if (query.status) {
+    qb.andWhere('item.status = :status', { status: query.status });
+  }
+  qb.orderBy(`item.${sortBy}`, sortOrder)
+    .skip((page - 1) * limit)
+    .take(limit);
+
+  const [items, total] = await qb.getManyAndCount();
+  return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
+}
+\end{lstlisting}
+
+\addappendix
+\label{app:component-exhibitcard}
+
+\begin{lstlisting}[caption={Фрагмент компонента карточки экспоната (ExhibitCard.vue)}, label=listing:component-exhibitcard]
+const cover = computed(() => {
+  const img = exhibit.images?.find((i) => i.is_main) ?? exhibit.images?.[0];
+  return img?.file_url ?? null;
+});
+</template>
+
+<template>
+  <RouterLink :to="`/exhibit/${exhibit.id}`" class="exhibit-card card">
+    <div class="thumb">
+      <img v-if="cover" :src="cover" :alt="exhibit.title" />
+      <span v-else class="thumb-icon">🖼</span>
+    </div>
+    <div class="body">
+      <span v-if="exhibit.category" class="badge">{{ exhibit.category.name }}</span>
+      <h3 class="title">{{ exhibit.title }}</h3>
+      <p v-if="exhibit.author" class="artist">{{ exhibit.author }}</p>
+      <div class="meta">
+        <span>{{ exhibit.creation_year }}</span>
+        <span>{{ exhibit.hall?.name }}</span>
+      </div>
+    </div>
+  </RouterLink>
+</template>
+\end{lstlisting}
+
+\addappendix
+\label{app:catalog-load}
+
+\begin{lstlisting}[caption={Фрагмент загрузки каталога с учётом параметров запроса}, label=listing:catalog-load]
+async function load() {
+  loading.value = true;
+  try {
+    const res = await exhibitsApi.list({
+      search: search.value || undefined,
+      collectionId: collectionId.value,
+      categoryId: categoryId.value,
+      hallId: hallId.value,
+      status: status.value,
+      yearFrom: yearFrom.value,
+      yearTo: yearTo.value,
+      sortBy: sortBy.value,
+      sortOrder: sortOrder.value,
+      page: page.value,
+      limit,
+    });
+    items.value = res.items;
+    total.value = res.total;
+  } finally {
+    loading.value = false;
+  }
+}
+
+function onSearchInput() {
+  if (searchTimer) clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    page.value = 1;
+    syncQuery();
+    load();
+  }, 350);
+}
+\end{lstlisting}
+
+\addappendix
+\label{app:pinia-auth}
+
+\begin{lstlisting}[caption={Фрагмент хранилища авторизации (Pinia)}, label=listing:pinia-auth]
+export const useAuthStore = defineStore('auth', () => {
+  const token = ref<string | null>(localStorage.getItem('token'));
+  const user = ref<User | null>(null);
+
+  const isAuthenticated = computed(() => !!token.value);
+  const isKeeper = computed(() => user.value?.role === 'keeper');
+
+  async function login(email: string, password: string) {
+    const res = await authApi.login({ email, password });
+    setSession(res.accessToken, res.user);
+    return res.user;
+  }
+
+  async function fetchMe() {
+    if (!token.value) return null;
+    try {
+      user.value = await authApi.me();
+      return user.value;
+    } catch {
+      logout();
+      return null;
+    }
+  }
+
+  function logout() {
+    token.value = null;
+    user.value = null;
+    localStorage.removeItem('token');
+  }
+
+  return { token, user, isAuthenticated, isKeeper, login, register, fetchMe, logout };
+})
+\end{lstlisting}
+\end{document}

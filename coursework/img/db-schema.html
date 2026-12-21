@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Схема базы данных</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f4f1ea; margin: 0; padding: 24px; }
+  h1 { text-align: center; font-size: 20px; margin: 0 0 18px; color: #3a2c1f; }
+  .wrap { display: flex; justify-content: center; }
+  .diagram { position: relative; width: 1080px; height: 780px; }
+  .table { position: absolute; background: #fff; border: 2px solid #7a4a2b; border-radius: 8px;
+           width: 220px; box-shadow: 0 2px 8px rgba(0,0,0,.12); overflow: hidden; }
+  .table .th { background: #7a4a2b; color: #fff; font-weight: 700; font-size: 13.5px; padding: 6px 10px; text-align: center; }
+  .table .pk { font-weight: 700; }
+  .table .row { font-size: 12px; padding: 3px 10px; border-top: 1px solid #eaded0; color: #3a2c1f; }
+  .table .fk { color: #a03b2f; }
+  .t-users { left: 40px; top: 30px; }
+  .t-collections { left: 40px; top: 220px; }
+  .t-categories { left: 40px; top: 420px; }
+  .t-halls { left: 820px; top: 30px; }
+  .t-exhibits { left: 400px; top: 30px; width: 260px; }
+  .t-exhibitions { left: 820px; top: 240px; }
+  .t-exhibition_exhibits { left: 420px; top: 470px; width: 240px; }
+  .t-exhibit_images { left: 820px; top: 470px; }
+  .t-favorites { left: 40px; top: 620px; width: 240px; }
+  .rel { position: absolute; height: 2px; background: #4a6a8f; }
+  .rel-v { position: absolute; width: 2px; background: #4a6a8f; }
+  .rel-label { position: absolute; font-size: 10.5px; color: #4a6a8f; font-weight: 600; background:#f4f1ea; padding:0 4px; }
+  .r1 { left: 260px; top: 90px; width: 140px; } .r1t { left: 285px; top: 66px; }
+  .r2 { left: 260px; top: 250px; width: 140px; } .r2t { left: 285px; top: 226px; }
+  .r3 { left: 660px; top: 90px; width: 160px; } .r3t { left: 690px; top: 66px; }
+  .r4 { left: 660px; top: 250px; width: 160px; } .r4t { left: 690px; top: 226px; }
+  .r5 { left: 150px; top: 150px; width: 2px; height: 70px; } .r5t { left: 158px; top: 176px; }
+  .r6 { left: 170px; top: 470px; width: 250px; } .r6t { left: 240px; top: 446px; }
+  .r7 { left: 660px; top: 150px; width: 2px; height: 90px; } .r7t { left: 667px; top: 184px; }
+  .r8 { left: 660px; top: 380px; width: 2px; height: 90px; } .r8t { left: 667px; top: 416px; }
+  .r9 { left: 540px; top: 300px; width: 2px; height: 170px; } .r9t { left: 548px; top: 360px; }
+  .r10 { left: 170px; top: 700px; width: 250px; } .r10t { left: 240px; top: 676px; }
+  .note { text-align:center; font-size: 11.5px; color:#6a5a44; margin-top:12px; max-width: 1000px; margin-left:auto; margin-right:auto; }
+</style>
+</head>
+<body>
+<h1>Схема базы данных «Виртуальный музей»</h1>
+<div class="wrap"><div class="diagram">
+
+  <div class="table t-users">
+    <div class="th">users</div>
+    <div class="row pk">id (PK)</div>
+    <div class="row">email (UK)</div>
+    <div class="row">password_hash</div>
+    <div class="row">name</div>
+    <div class="row">role</div>
+    <div class="row">created_at</div>
+  </div>
+
+  <div class="table t-collections">
+    <div class="th">collections</div>
+    <div class="row pk">id (PK)</div>
+    <div class="row fk">keeper_id (FK → users)</div>
+    <div class="row">name</div>
+    <div class="row">description</div>
+  </div>
+
+  <div class="table t-categories">
+    <div class="th">categories</div>
+    <div class="row pk">id (PK)</div>
+    <div class="row">name</div>
+  </div>
+
+  <div class="table t-halls">
+    <div class="th">halls</div>
+    <div class="row pk">id (PK)</div>
+    <div class="row">name</div>
+    <div class="row">floor</div>
+    <div class="row">description</div>
+  </div>
+
+  <div class="table t-exhibits">
+    <div class="th">exhibits</div>
+    <div class="row pk">id (PK)</div>
+    <div class="row">inventory_number</div>
+    <div class="row">title</div>
+    <div class="row">description</div>
+    <div class="row">author, creation_year</div>
+    <div class="row">material</div>
+    <div class="row">status</div>
+    <div class="row fk">collection_id (FK → collections)</div>
+    <div class="row fk">category_id (FK → categories)</div>
+    <div class="row fk">hall_id (FK → halls)</div>
+    <div class="row">created_at</div>
+  </div>
+
+  <div class="table t-exhibitions">
+    <div class="th">exhibitions</div>
+    <div class="row pk">id (PK)</div>
+    <div class="row fk">hall_id (FK → halls)</div>
+    <div class="row">title, description</div>
+    <div class="row">starts_at, ends_at</div>
+    <div class="row">poster_url</div>
+  </div>
+
+  <div class="table t-exhibition_exhibits">
+    <div class="th">exhibition_exhibits</div>
+    <div class="row pk">exhibition_id (PK/FK)</div>
+    <div class="row pk">exhibit_id (PK/FK)</div>
+  </div>
+
+  <div class="table t-exhibit_images">
+    <div class="th">exhibit_images</div>
+    <div class="row pk">id (PK)</div>
+    <div class="row fk">exhibit_id (FK → exhibits)</div>
+    <div class="row">file_url, mime_type</div>
+    <div class="row">size_bytes</div>
+    <div class="row">is_main</div>
+  </div>
+
+  <div class="table t-favorites">
+    <div class="th">favorites</div>
+    <div class="row pk">user_id (PK/FK)</div>
+    <div class="row pk">exhibit_id (PK/FK)</div>
+    <div class="row">created_at</div>
+  </div>
+
+  <div class="rel r1"></div><div class="rel-label r1t">1·∞</div>
+  <div class="rel r2"></div><div class="rel-label r2t">∞·1</div>
+  <div class="rel r3"></div><div class="rel-label r3t">1·∞</div>
+  <div class="rel r4"></div><div class="rel-label r4t">1·∞</div>
+  <div class="rel-v r5"></div><div class="rel-label r5t">∞·1</div>
+  <div class="rel r6"></div><div class="rel-label r6t">∞·∞</div>
+  <div class="rel-v r7"></div><div class="rel-label r7t">1·∞</div>
+  <div class="rel-v r8"></div><div class="rel-label r8t">1·∞</div>
+  <div class="rel-v r9"></div><div class="rel-label r9t">∞·∞</div>
+  <div class="rel r10"></div><div class="rel-label r10t">∞·∞</div>
+
+</div></div>
+<div class="note">связи: collections.keeper_id → users; exhibits→collections, exhibits→categories (∞·1); exhibits→halls (∞·1); exhibition_exhibits (∞·∞) идет от exhibits к exhibitions; exhibit_images.exhibit_id → exhibits (∞·1); exhibitions.hall_id → halls (∞·1); favorites (∞·∞) от users к exhibits</div>
+</body>
+</html>
